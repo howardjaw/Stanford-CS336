@@ -4,7 +4,7 @@
 
 The opening practice is complete. The token and causal pair counts were correct after regrouping. Before moving to vocabulary training, revisit why the grid is triangular and how to measure the actual speedup.
 
-**[Homework 01](homework/01.md) · `unicode2(b)` in progress.** We discussed how the choice of encoding affects the number of input bytes in `unicode2(a)`. Trace the decoder on page 5 in [Desk](desk/README.md). Test a new input and record the byte string and a one-sentence explanation.
+**[Homework 01](homework/01.md) · `unicode2(b)` in progress.** We discussed encoding sizes in `unicode2(a)`. The explanation for `unicode2(b)` correctly identified which inputs cause the decoder to fail. Next, test one concrete example in [Desk](desk/README.md). Record the input bytes and explain in one sentence where decoding fails.
 
 The character identification in `unicode1(a)` and output comparison in `unicode1(b)` were correct in discussion. The revised `unicode1(c)` script ran successfully in [Desk](desk/README.md). All three observations were verified. The written answers still need review.
 
