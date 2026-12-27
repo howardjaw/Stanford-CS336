@@ -58,7 +58,16 @@ test("local launch preserves drafts, serves Python, and limits file API calls", 
   assert.equal((await get("/api/files", { ...headers, origin: "https://example.org" })).status, 403);
   assert.equal((await get("/server.mjs")).status, 404);
   assert.equal((await get("/python/pyodide.asm.wasm")).headers.get("content-type"), "application/wasm");
-  assert.deepEqual((await (await get("/api/files", headers)).json()).names, ["01.md", "unicode.py"]);
+  assert.deepEqual((await (await get("/api/files", headers)).json()).names, [
+    "01.md",
+    "02.md",
+    "pairs.py",
+    "unicode.py",
+  ]);
+  const second = await (await get("/api/file?name=02.md", headers)).json();
+  assert.match(second.text, /### Practice/);
+  assert.match(second.text, /### train_bpe_expts_owt/);
+  assert.match(second.text, /\.\.\/\.\.\/lessons\/01-basics.md#02-learning-a-vocabulary/);
   const doc = await (await get("/api/file?name=01.md", headers)).json();
   assert.equal(doc.text, "existing draft");
   const put = () =>
@@ -70,4 +79,13 @@ test("local launch preserves drafts, serves Python, and limits file API calls", 
   assert.equal((await put()).status, 200);
   assert.equal((await put()).status, 409);
   assert.equal(readFileSync(path, "utf8"), "new draft");
+});
+test("reopening Desk preserves both BPE drafts", async (t) => {
+  const dir = temp(t);
+  const files = workspace(dir);
+  files.save("02.md", "My prediction", null);
+  files.save("pairs.py", "# My scratch work", null);
+  await makeServer({ dir, port: 6336 });
+  assert.equal(files.read("02.md").text, "My prediction");
+  assert.equal(files.read("pairs.py").text, "# My scratch work");
 });

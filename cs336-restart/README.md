@@ -1,6 +1,6 @@
 # CS336 · Language Modeling from Scratch
 
-**Start with [01 · Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens)**  ·  [First homework](homework/01.md)  ·  [Progress](PROGRESS.md)  ·  [Recordings and handouts](SOURCES.md)
+**Start with [01 · Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens)**  ·  [Unicode homework](homework/01.md)  ·  [BPE homework](homework/02.md)  ·  [Progress](PROGRESS.md)  ·  [Recordings and handouts](SOURCES.md)
 
 Use [CS336 Desk](desk/README.md) to try Python expressions and write answers alongside the lesson. Once it is running, [open the editor](http://127.0.0.1:6336/).
 
@@ -42,7 +42,7 @@ Stanford expects Python, PyTorch, basic ML, probability, calculus, linear algebr
 
 - **This folder** contains the study material. The earlier attempt lives outside it.
 - **`work/assignment1-basics/`** is the clean Stanford starter on the original machine. The official handout is `cs336_assignment1_basics.pdf`. Its title page says Spring 2026, version 26.0.3. The starter README still says 2025.
-- **`work/answers/01.md`** is your blank answer sheet. The [template](homework/01.md) is tracked. The entire `work/` directory is ignored so drafts, code and experiment files stay local. On another machine, unpack the [same starter archive](https://codeload.github.com/stanford-cs336/assignment1-basics/tar.gz/a158843b20107949f1a8d7df1b05cd33b9166712) there, with the version suffix removed from the folder name, and copy the template into `work/answers/`.
+- **`work/answers/`** holds your local answers and experiments. Desk creates missing worksheets from the tracked [Unicode](homework/01.md) and [BPE](homework/02.md) templates. The entire `work/` directory is ignored so drafts, code and experiment files stay local. On another machine, unpack the [same starter archive](https://codeload.github.com/stanford-cs336/assignment1-basics/tar.gz/a158843b20107949f1a8d7df1b05cd33b9166712) under `work/` with the version suffix removed from the folder name.
 - You only need a Python interpreter for the first homework. When we reach the corpus experiments, use raw TinyStories and OpenWebText files if available. Keep new tokenizers, tokens and runs separate from previous work.
 
 ## What counts as evidence

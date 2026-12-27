@@ -95,20 +95,43 @@ Why keep the byte entries? A fixed word list can miss a new name or spelling. By
 
 ## 02 Learning a vocabulary
 
-[Lecture 1](https://cs336.stanford.edu/lectures/?trace=lecture_01) · [Recording](https://www.youtube.com/watch?v=JuoVZkPBiKk)
+[Lecture 1](https://cs336.stanford.edu/lectures/?trace=lecture_01) · [Recording](https://www.youtube.com/watch?v=JuoVZkPBiKk) · [Homework 02](../homework/02.md)
 
-A word vocabulary spends an entry on each spelling it recognizes. A byte vocabulary covers all valid UTF-8 text but can be expensive in sequence length. Byte-pair encoding (BPE) gives recurring adjacent pieces their own vocabulary entries. Training decides which pieces are useful on a particular distribution of text.
+### Who decided that `go` could have one ID?
+
+In Lesson 1 we gave the tokenizer a shortcut for `go`. Where should that shortcut come from? Imagine spending one new vocabulary entry on your training data. A pair appearing a million times is usually a better investment than a pair appearing once.
+
+**Byte-pair encoding (BPE)** starts with one entry for each of the 256 byte values. Training counts neighboring token pairs and makes a new token for the most frequent pair. The old tokens stay available. A rare name or spelling can still fall back to bytes. A token can also contain only part of a UTF-8 character. Recall what happened when we tried to decode part of the emoji in Lesson 1.
+
+### A first merge by hand
+
+Take four separate pieces of text, already split for us. Each row below is a **pre-token**, a span within which we allow merges. We see `tap` twice. Count each neighboring pair twice on that row. There are no spaces or separators in this toy input, and pairs cannot span rows.
 
 ```text
-Toy corpus, with word boundaries fixed
-[ s ][ u ][ n ]   [ s ][ u ][ p ]   [ s ][ u ][ m ]
-       ↓                 ↓                 ↓
-[  su  ][ n ]     [  su  ][ p ]     [  su  ][ m ]
+Copies    Start           After merge 1     After merge 2
+  2       [t][a][p]       [ta][p]           [tap]
+  1       [t][a][g]       [ta][g]           [ta][g]
+  1       [l][a][g]       [l][a][g]         [l][a][g]
+          12 positions    9 positions       7 positions
+          256 entries     257 entries       258 entries
 ```
 
-One new entry shortened three occurrences. The distribution has now changed. For example, pairs involving the old standalone `u` have disappeared here. Real text adds pre-token boundaries, ties and reserved markers. The handout defines exactly what is allowed.
+**Round 1.** The pair `(t, a)` appears three times, twice in `tap` and once in `tag`. The other counts are `(a, p)` twice, `(a, g)` twice and `(l, a)` once. The three occurrences of the winning pair each save one position. Assign `ta` the next free ID, 256 in this example.
 
-**Explain back.** If the three words were three million copies of one word, what would change about the evidence for learning its ending? What should stay the same when you split a corpus across workers?
+**Round 2.** Look at the middle column. The two occurrences of `(a, p)` have disappeared. Their left neighbor is now the token `ta`. The pair `(ta, p)` occurs twice while `(ta, g)`, `(l, a)` and `(a, g)` each occur once. The next new entry is `tap`, ID 257. The vocabulary grew by two entries while the original 12 bytes now take seven positions. Concatenate the bytes inside the boxes to recover the inputs.
+
+**What did training learn?** The vocabulary tells us what each ID contains. The ordered merges record which pairs were joined first. We keep both. Applying the learned merges to unseen text is the subject of Section 03.
+
+**Your turn.** Start again with only the byte tokens. Now `tap` occurs once, `tag` once and `lag` twice. Which pair wins, how often does it occur, and how many positions remain after one merge? Draw the new rows before our next step.
+
+### What changes at corpus scale?
+
+- **Boundaries.** The assignment specifies a regular expression to find real pre-tokens. A space may belong to the following piece. Dropping spaces changes the data. Special markers such as `<|endoftext|>` separate documents. They consume vocabulary entries and stay out of ordinary pair counts.
+- **Ties.** At equal frequency Stanford chooses the lexicographically greatest pair of byte strings. Compare the first components, then the second if needed. In the rightmost column above, three pairs tie. Can you identify the next merge?
+- **Overlaps.** Slide a two-token window along `[a][a][a]`. You can count two matching windows, yet the middle token can only be used in one replacement. Distinguish the pair count from the positions saved.
+- **Cost.** The same original bytes can occupy fewer model positions. A larger vocabulary also costs more embedding rows and output scores. Measure runtime before claiming a speedup. For BPE training itself, consider how much work a full scan of a large corpus would require for each new entry.
+
+**Explain back.** If two workers read disjoint sets of whole documents, what should stay the same about the global pair frequencies and learned merge order? What could go wrong if one worker stops in the middle of a pre-token?
 
 **Lab.** Read §§2.3–2.5. Train from scratch, exercise the official tests, then document the TinyStories and OpenWebText runs with the required timing, memory, profiling and vocabulary observations. Keep the two vocabularies and merge orders separate.
 

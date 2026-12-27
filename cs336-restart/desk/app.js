@@ -73,7 +73,7 @@ function button(title, action, ...contents) {
   b.append(...contents);
   return b;
 }
-const questions = [
+const unicode = [
   [
     "1a",
     "Code point zero",
@@ -118,6 +118,95 @@ const questions = [
   ],
 ];
 
+const bpe = [
+  [
+    "1a",
+    "First merge",
+    6,
+    "Which pair wins in `tap` × 1, `tag` × 1 and `lag` × 2?",
+    "Practice · Each word is a separate pre-token. Count adjacent pairs, then predict the new number of positions.",
+  ],
+  [
+    "1b",
+    "Recount pairs",
+    6,
+    "Which two tokens merge next?",
+    "Practice · Recount after the first merge. Starting from 256 byte entries, track vocabulary size and positions separately.",
+  ],
+  [
+    "1c",
+    "Ties and overlaps",
+    6,
+    "How do ties and overlapping pairs affect a merge?",
+    "Practice · Use the worked example with two copies of tap. Break the tie after round two, then try `aaa`.",
+  ],
+  [
+    "2a",
+    "Train BPE",
+    9,
+    "Train a byte-level BPE tokenizer from scratch.",
+    "Use the local Stanford starter for implementation and tests. Keep your observations here. Read pages 5–9 first.",
+  ],
+  [
+    "3a",
+    "TinyStories run",
+    9,
+    "What did the 10,000-entry TinyStories run cost?",
+    "Save the vocabulary and merges. Report time, peak memory and the longest token. See pages 9–10.",
+  ],
+  [
+    "3b",
+    "TinyStories profile",
+    10,
+    "Where did the trainer spend the most time?",
+    "Use evidence from a profile of your native Python run.",
+  ],
+  [
+    "4a",
+    "OpenWebText run",
+    10,
+    "What is the longest token in the 32,000-entry vocabulary?",
+    "Save this vocabulary and its merges separately. Explain the token in the context of OpenWebText.",
+  ],
+  [
+    "4b",
+    "Compare vocabularies",
+    10,
+    "How do the two tokenizers differ?",
+    "Compare examples from both vocabularies. Account for the differences in corpus and vocabulary size.",
+  ],
+];
+
+const sections = [
+  {
+    label: "01 · Unicode",
+    sheet: "01.md",
+    code: "unicode.py",
+    groups: ["unicode1", "unicode2"],
+    items: unicode,
+  },
+  {
+    label: "02 · BPE",
+    sheet: "02.md",
+    code: "pairs.py",
+    groups: ["Practice", "train_bpe", "train_bpe_tinystories", "train_bpe_expts_owt"],
+    items: bpe,
+  },
+];
+const questions = sections.flatMap((section) =>
+  section.items.map(([id, title, page, prompt, instruction]) => ({
+    section,
+    id,
+    title,
+    page,
+    prompt,
+    instruction,
+    group: section.groups[Number(id[0]) - 1],
+  })),
+);
+const sectionForFile = (name) => sections.find((s) => name === s.sheet || name === s.code);
+const lastQuestion = new Map();
+
 const compact = matchMedia("(max-width:800px)");
 let question = 0,
   files = [],
@@ -144,37 +233,48 @@ function inline(node, source) {
   });
 }
 
-questions.forEach(([id, title], i) => {
-  $("questions").append(
-    button(
-      title,
-      () => {
-        choose(i);
-        if (compact.matches) explore(false);
-      },
-      span(id),
-      title,
-    ),
+const questionButtons = questions.map(({ section, id, title }, i) => {
+  if (questions[i - 1]?.section !== section) {
+    const heading = document.createElement("div");
+    heading.className = "section";
+    heading.append(icon("BookOpen"), section.label);
+    $("questions").append(heading);
+  }
+  const item = button(
+    title,
+    () => {
+      choose(i);
+      if (compact.matches) explore(false);
+    },
+    span(id),
+    title,
   );
+  $("questions").append(item);
+  return item;
 });
-function choose(index) {
+async function choose(index, follow = true) {
+  const previous = questions[question].section;
   question = index;
-  const [id, , page, prompt, instruction] = questions[index];
-  $("taskName").textContent = "unicode" + id[0] + "(" + id[1] + ")";
+  const { section, id, group, page, prompt, instruction } = questions[index];
+  lastQuestion.set(section, index);
+  $("taskName").textContent = section.items === unicode ? group + "(" + id[1] + ")" : "BPE · " + id;
   $("page").href = "/handout.pdf#page=" + page;
   $("page").querySelector("span").textContent = "Page " + page;
   inline($("prompt"), prompt);
   inline($("instruction"), instruction);
   $("previous").disabled = index === 0;
   $("next").disabled = index === questions.length - 1;
-  [...$("questions").children].forEach((el, i) => el.setAttribute("aria-current", i === index));
+  questionButtons.forEach((el, i) => el.setAttribute("aria-current", i === index));
   toggleTask(true);
-  if (current?.name === "01.md") jumpToAnswer();
   localStorage.setItem("desk-question", String(index));
+  if (!follow || !current) return;
+  if (previous !== section && current.name === previous.sheet) await open(section.sheet);
+  else if (previous !== section && current.name === previous.code) await open(section.code);
+  if (current.name === section.sheet) jumpToAnswer();
 }
 function jumpToAnswer() {
-  const id = questions[question][0];
-  ed.jump("unicode" + id[0], id[1]);
+  const { group, id } = questions[question];
+  ed.jump(group, id[1]);
 }
 
 async function request(route, body) {
@@ -292,7 +392,11 @@ function activate(doc) {
   current = doc;
   ed.show(doc);
   if (doc.name.endsWith(".py")) lastPython = doc.name;
-  const answering = doc.name === "01.md";
+  const section = sectionForFile(doc.name);
+  if (section && questions[question].section !== section) {
+    choose(lastQuestion.get(section) ?? questions.findIndex((q) => q.section === section), false);
+  }
+  const answering = doc.name === section?.sheet;
   $("answer").querySelector("span").textContent = answering ? "Code" : "Answer";
   $("answer")
     .querySelector("svg")
@@ -382,7 +486,7 @@ compact.onchange = () => explore(!compact.matches);
 $("book").onclick = () => toggleTask($("task").hidden);
 $("taskIndex").onclick = () => {
   explore(true);
-  $("questions").children[question].focus();
+  questionButtons[question].focus();
 };
 $("previous").onclick = () => choose(question - 1);
 $("next").onclick = () => choose(question + 1);
@@ -392,8 +496,9 @@ $("folder").onclick = () => {
 };
 $("search").onclick = () => ed.find();
 $("answer").onclick = async () => {
-  if (current?.name === "01.md") return open(lastPython);
-  await open("01.md");
+  const { sheet, code } = questions[question].section;
+  if (current?.name === sheet) return open(sectionForFile(lastPython) ? code : lastPython);
+  await open(sheet);
   jumpToAnswer();
 };
 $("new").onclick = () => create();
@@ -444,7 +549,7 @@ async function start() {
   if (files.includes(previous?.lastPython)) lastPython = previous.lastPython;
   for (const name of tabs?.length ? tabs : ["unicode.py", "01.md"]) await open(name, false);
   activate(docs.get(previous?.active) || docs.values().next().value);
-  if (current.name === "01.md") jumpToAnswer();
+  if (current.name === questions[question].section.sheet) jumpToAnswer();
 }
 start().catch((e) => {
   $("warning").hidden = false;

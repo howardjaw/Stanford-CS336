@@ -64,11 +64,15 @@ export function workspace(dir) {
 export async function makeServer({ port, dir = join(base, "work", "answers"), seed = true }) {
   const files = workspace(dir);
   if (seed) {
-    const sheet = readFileSync(join(base, "homework", "01.md"), "utf8").replaceAll(
-      "](../lessons/",
-      "](../../lessons/",
-    );
-    if (!files.read("01.md")) files.save("01.md", sheet, null);
+    for (const name of ["01.md", "02.md"]) {
+      if (files.read(name)) continue;
+      const sheet = readFileSync(join(base, "homework", name), "utf8").replaceAll(
+        "](../lessons/",
+        "](../../lessons/",
+      );
+      files.save(name, sheet, null);
+    }
+    if (!files.read("pairs.py")) files.save("pairs.py", "", null);
     if (!files.read("unicode.py"))
       files.save(
         "unicode.py",

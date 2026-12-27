@@ -1,10 +1,10 @@
 # CS336 study record
 
-**Current section · [01 — Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens)**
+**Current section · [02 — Learning a vocabulary](lessons/01-basics.md#02-learning-a-vocabulary)**
 
-The opening practice is complete. The token and causal pair counts were correct after regrouping. Before moving to vocabulary training, revisit why the grid is triangular and how to measure the actual speedup.
+**[Homework 02](homework/02.md) · First merge.** Work through the two merges in the lesson. In [Desk](desk/README.md), start at BPE 1a. Change the word counts and predict the most frequent pair, its count and the remaining positions. Check the reasoning before moving on to a second merge. The native trainer, official tests and corpus experiments are still ahead.
 
-**[Homework 01](homework/01.md) · `unicode2(c)` example verified.** The proposed second byte produced the predicted decoding error when Python checked the complete pair in [Desk](desk/README.md). Next, record the pair and explain the violated rule in one sentence. The written review remains open.
+**[Homework 01](homework/01.md) · Written review open.** The opening practice is complete. The token and causal pair counts were correct after regrouping. Revisit why the grid is triangular and how to measure the actual speedup. For `unicode2(c)`, the proposed second byte produced the predicted decoding error when Python checked the complete pair.
 
 We discussed encoding sizes in `unicode2(a)`. The explanation and counterexample for `unicode2(b)` were correct. The script produced the expected bytes, and a separate decoding check confirmed the failure. The written worksheet still needs the example and one-sentence explanation.
 
@@ -17,7 +17,7 @@ Keep the answer drafts in `work/answers/`. Record a short finding here only afte
 | Section | Lecture | Explain back | Work reviewed | Revisit |
 | --- | --- | --- | --- | --- |
 | [01 · Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens) | 1 | Token and pair counts | `unicode1(c)`, `unicode2(b)` and `unicode2(c)` experiments verified, written review pending | — |
-| [02 · Learning a vocabulary](lessons/01-basics.md#02-learning-a-vocabulary) | 1 | — | — | — |
+| [02 · Learning a vocabulary](lessons/01-basics.md#02-learning-a-vocabulary) | 1 | First merge in progress | — | — |
 | [03 · Encoding a corpus](lessons/01-basics.md#03-encoding-a-corpus) | 1 | — | — | — |
 | [04 · Tensor shapes and hardware costs](lessons/01-basics.md#04-tensor-shapes-and-hardware-costs) | 2 | — | — | — |
 | [05 · Residuals, normalization and gates](lessons/01-basics.md#05-residuals-normalization-and-gates) | 3 | — | — | — |
