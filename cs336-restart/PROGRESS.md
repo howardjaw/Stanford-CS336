@@ -4,7 +4,9 @@
 
 The opening practice is complete. The token and causal pair counts were correct after regrouping. Before moving to vocabulary training, revisit why the grid is triangular and how to measure the actual speedup.
 
-**[Homework 01](homework/01.md) · Review in progress.** The character identification in `unicode1(a)` and output comparison in `unicode1(b)` were correct in discussion. The revised `unicode1(c)` script ran successfully in [Desk](desk/README.md). All three observations were verified. Next, explain the relationship between the printed text, the interpreter representation and the string length in one sentence. The written answers still need review.
+**[Homework 01](homework/01.md) · `unicode2(a)` in discussion.** Compare the byte counts for the same text in three encodings. Explain when the comparison changes and how the starting byte count affects tokenizer training.
+
+The character identification in `unicode1(a)` and output comparison in `unicode1(b)` were correct in discussion. The revised `unicode1(c)` script ran successfully in [Desk](desk/README.md). All three observations were verified. The written answers still need review.
 
 ## Review guide
 
