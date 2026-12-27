@@ -1,0 +1,15 @@
+# Private coursework, raw data, and generated outputs
+/work/
+/tmp/
+.env
+.env.*
+.DS_Store
+__pycache__/
+.venv/
+.pytest_cache/
+runs/
+checkpoints/
+wandb/
+*.zip
+*.pt
+*.safetensors

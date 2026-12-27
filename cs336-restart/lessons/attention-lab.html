@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which tokens can a model see? · CS336</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#f8f8f4, #15191d);
+    --ink: light-dark(#182735, #ecf2f7);
+    --sub: light-dark(#4a5a67, #b2c1d0);
+    --line: light-dark(#d5dcdb, #39444d);
+    --mark: light-dark(#006960, #66dfca);
+    --mint: light-dark(#b5e4d9, #235c57);
+    --soft: light-dark(#e6eeeb, #233333);
+    --other: light-dark(#35509c, #b8c7ff);
+    --violet: light-dark(#e5eafa, #2e3758);
+    font: 16px/1.5 system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  * {box-sizing: border-box}
+  body {margin: 0 auto; max-width: 1010px; padding: clamp(16px, 5vw, 52px)}
+  header, .result, .row-title, .key {display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1rem}
+  header, .row-title, .result {justify-content: space-between}
+  header, .row-title, .key, footer, .pos {font-size: .85rem; color: var(--sub)}
+  header {letter-spacing: .07em; text-transform: uppercase; font-weight: 600}
+  h1 {font-size: clamp(1.8rem, 4.4vw, 3rem); letter-spacing: -.045em; line-height: 1.13; margin: .65em 0 .35em}
+  h2 {font-size: 1.08rem; margin: 0 0 .5rem}
+  p {margin: 0 0 1rem; max-width: 68ch}
+  header b, .row-title b, .result strong {color: var(--mark)}
+  .choice {display: flex; gap: 6px; flex-wrap: wrap; margin-top: 1.4rem}
+  button {font: inherit; font-weight: 560; color: var(--ink); background: transparent; min-height: 44px; padding: .5rem 1rem; border-radius: 9px; border: 1px solid var(--line); cursor: pointer}
+  button[aria-pressed=true] {color: var(--paper); background: var(--ink); border-color: var(--ink)}
+  :focus-visible {outline: 3px solid var(--other); outline-offset: 3px}
+  main {display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .71fr); gap: 2.8rem; margin: 1.6rem 0; padding: 1.55rem 0; border-block: 1px solid var(--line)}
+  .strip {display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: .35rem 0 1rem}
+  .strip span {display: grid; align-content: center; text-align: center; min-height: 45px; font: 550 .94rem/1.4 ui-monospace, monospace; border-radius: 6px; background: var(--soft); color: var(--ink)}
+  #symbols span {font-size: 1.18rem}
+  .strip .rocket {color: var(--other); background: var(--violet)}
+  #ids span {color: var(--paper); background: var(--mark)}
+  #ids .rocket {background: var(--other)}
+  .result {border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1.45rem}
+  .result strong {font-size: 1.55rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em}
+  #detail, #explain {font-size: .94rem; color: var(--sub); margin-block: .55rem 0}
+  #matrix {display: grid; gap: 3px; width: min(100%, 270px); margin: .7rem auto 1rem}
+  #matrix span {display: grid; place-items: center; aspect-ratio: 1; font-size: .75rem; border-radius: 4px; font-variant-numeric: tabular-nums}
+  .ok {background: var(--mint)}
+  .now {background: var(--mark)}
+  .later {background: color-mix(in srgb, var(--sub) 10%, var(--paper)); color: var(--sub)}
+  .key {justify-content: center; gap: .5rem 1rem; margin: .4rem 0 .8rem}
+  .key span {display: inline-flex; align-items: center; gap: .32rem}
+  .key i {display: inline-block; width: .8rem; height: .8rem; border-radius: 3px}
+  input {width: 100%; min-height: 36px; margin: .55rem 0; accent-color: var(--mark)}
+  footer {margin-top: 1.5rem}
+  @media(max-width: 740px) {
+    main {grid-template-columns: minmax(0, 1fr); gap: 1.8rem}
+    .strip {gap: 3px}
+    .strip span {font-size: .8rem}
+    button {font-size: .92rem; padding: .5rem .65rem}
+    .result strong {font-size: 1.28rem}
+  }
+</style>
+</head>
+<body>
+<header><b>CS336 &nbsp; / &nbsp; Section 01</b><span>Tokenization &amp; attention</span></header>
+<h1>Which tokens can a model see?</h1>
+<p>Keep the message <strong>go🚀go</strong> fixed. Change its vocabulary and watch the number of positions change. Then move the slider to read one row of the attention pattern.</p>
+<div class="choice" role="group" aria-label="Toy vocabulary">
+  <button type="button" aria-pressed="true">One token per byte</button>
+  <button type="button" aria-pressed="false">Group go and 🚀</button>
+</div>
+<main>
+  <section aria-label="Representations of go rocket go">
+    <div class="row-title">Unicode text <b>5 code points</b></div>
+    <div class="strip" id="symbols">
+      <span>g</span><span>o</span><span class="rocket" style="grid-column: span 4">🚀</span><span>g</span><span>o</span>
+    </div>
+    <div class="row-title">UTF-8 in hexadecimal <b>8 bytes</b></div>
+    <div class="strip" aria-label="UTF-8 bytes">
+      <span>67</span><span>6F</span><span class="rocket">F0</span><span class="rocket">9F</span>
+      <span class="rocket">9A</span><span class="rocket">80</span><span>67</span><span>6F</span>
+    </div>
+    <div class="row-title">Token IDs in decimal <b id="count"></b></div>
+    <div class="strip" id="ids"></div>
+    <p id="detail"></p>
+    <div class="result" aria-live="polite"><span>Allowed pairs in one head</span><strong id="pairs"></strong></div>
+    <p id="explain"></p>
+  </section>
+  <section>
+    <h2>Causal attention</h2>
+    <div class="pos">Rows ask. Columns supply context.</div>
+    <div role="img" id="matrix"></div>
+    <div class="key"><span><i class="ok"></i>Visible</span><span><i class="now"></i>Selected row</span><span><i class="later"></i>Future</span></div>
+    <label for="position" class="row-title">Query position <b id="current"></b></label>
+    <input id="position" type="range" min="1" max="8" value="3" step="1">
+    <div id="summary" aria-live="polite"></div>
+  </section>
+</main>
+<h2>Before you move on</h2>
+<p>Suppose each <strong>go</strong> gets a single ID, but the rocket still takes four. Draw the token row and predict the number of visible pairs. How could you measure whether the model actually runs faster?</p>
+<footer>These toy IDs describe one fixed message. The grid counts permitted interactions in full causal attention. Actual time and memory depend on the implementation.</footer>
+<noscript>Enable JavaScript to change the vocabulary and query position.</noscript>
+<script>
+  const byId = id => document.getElementById(id);
+  const choices = document.querySelectorAll("button");
+  const slider = byId("position");
+  const examples = [
+    {ids:[103,111,240,159,154,128,103,111], widths:[1,1,1,1,1,1,1,1],
+     note:"Each ID here equals the value of one byte. The four bytes under the rocket occupy four model positions."},
+    {ids:[256,259,256], widths:[2,4,2],
+     note:"Our toy vocabulary has an entry for go and one for the rocket. The same ID, 256, appears in two different positions."}
+  ];
+  let shown = examples[0];
+  function tile(parent, text, kind) {
+    const cell = document.createElement("span");
+    cell.className = kind;
+    cell.textContent = text;
+    parent.append(cell);
+    return cell;
+  }
+  function drawGrid() {
+    const n = shown.ids.length, q = slider.valueAsNumber;
+    const grid = byId("matrix");
+    grid.replaceChildren();
+    grid.style.gridTemplateColumns = "repeat(" + (n+1) + ", minmax(0,1fr))";
+    grid.style.maxWidth = (n+1)*30 + "px";
+    for (let row=0; row<=n; row++) {
+      for (let col=0; col<=n; col++) {
+        if (!row || !col) tile(grid, row || col || "", "pos");
+        else if (col>row) tile(grid, "·", "later");
+        else tile(grid, "", row===q ? "now" : "ok");
+      }
+    }
+    byId("current").textContent = q + " of " + n;
+    const summary = "Row " + q + " can read " + (q===1 ? "only position 1" : "positions 1 through " + q) + ".";
+    grid.setAttribute("aria-label", n + " rows, each sees itself and earlier positions. " + summary);
+    byId("summary").textContent = summary;
+  }
+  function show(index) {
+    shown = examples[index];
+    const n = shown.ids.length;
+    choices.forEach((choice,i)=>choice.setAttribute("aria-pressed",String(i===index)));
+    const strip = byId("ids");
+    strip.replaceChildren();
+    let start = 0;
+    shown.ids.forEach((id,i)=>{
+      const cell = tile(strip,id,start>=2 && start<6 ? "rocket" : "");
+      cell.style.gridColumn = "span " + shown.widths[i];
+      start += shown.widths[i];
+    });
+    byId("count").textContent = n + " tokens";
+    byId("detail").textContent = shown.note;
+    byId("pairs").textContent = n*(n+1)/2 + " of " + n*n;
+    byId("explain").textContent = shown.ids.map((_,i)=>i+1).join(" + ") + " visible cells across all rows. Dotted cells are masked.";
+    slider.max = n;
+    slider.value = Math.min(slider.valueAsNumber,n);
+    drawGrid();
+  }
+  choices.forEach((choice,i)=>choice.addEventListener("click",()=>show(i)));
+  slider.addEventListener("input",drawGrid);
+  show(0);
+</script>
+</body>
+</html>
