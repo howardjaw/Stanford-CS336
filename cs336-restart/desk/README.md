@@ -13,6 +13,8 @@ On another machine use Node.js 20 or later. From this directory run `npm ci` onc
 3. Choose **Answer** to jump to the current part in `01.md`. Type over the selected placeholder. **Code** switches back to Python. Use the arrows beside the question to move between parts.
 4. Use the explorer to create files or select any of the six prompts. In a narrow pane, open it with the top-left button. Drag the separator to resize the console.
 
+Drag across text to select it. Click a line number or triple-click the text to select a whole line, including its line break. Drag up or down over the line numbers to select several lines.
+
 | Shortcut on Mac | Action |
 | --- | --- |
 | ⌘ Enter | Run the active Python script in a fresh namespace |

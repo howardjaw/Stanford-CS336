@@ -476,22 +476,30 @@ h1 code,
 .cm-editor .cm-lineNumbers .cm-gutterElement {
   padding-left: 16px;
   min-width: 35px;
+  cursor: pointer;
 }
-.cm-editor .cm-activeLineGutter,
+.cm-editor .cm-lineNumbers .cm-gutterElement:hover {
+  color: var(--accent);
+}
 .cm-editor .cm-activeLine {
-  background: #1e2430;
-  color: inherit;
+  /* CodeMirror draws selected text backgrounds underneath the line. */
+  background: rgb(135 174 242 / 8%);
 }
 .cm-editor .cm-activeLineGutter {
+  background: #1e2430;
   color: #f1f5fe;
 }
 .cm-editor .cm-cursor {
   border-left: 2px solid var(--accent);
 }
-.cm-editor.cm-focused .cm-selectionBackground,
-.cm-editor .cm-selectionBackground,
-.cm-editor ::selection {
+.cm-editor .cm-selectionBackground {
   background: #344c70 !important;
+}
+.cm-editor.cm-focused .cm-selectionBackground {
+  background: #315787 !important;
+}
+.cm-editor .cm-selectionMatch {
+  background: rgb(147 185 255 / 16%);
 }
 .cm-editor .cm-panels {
   background: var(--bar);

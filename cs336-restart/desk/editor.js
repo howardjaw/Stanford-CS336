@@ -1,5 +1,5 @@
 import { basicSetup } from "codemirror";
-import { EditorView, keymap } from "@codemirror/view";
+import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { indentWithTab } from "@codemirror/commands";
@@ -23,6 +23,38 @@ const colors = HighlightStyle.define([
   { tag: t.monospace, color: "#a6e5c8" },
 ]);
 
+function selectableLineNumbers() {
+  let start, last;
+  function select(view, line) {
+    last = line.from;
+    const from = Math.min(start.from, line.from);
+    // Include the line break when present so cutting removes the entire line.
+    const to = Math.min(view.state.doc.length, Math.max(start.to, line.to) + 1);
+    const selection = line.from <= start.from ? { anchor: to, head: from } : { anchor: from, head: to };
+    view.dispatch({ selection, userEvent: "select.pointer" });
+    return true;
+  }
+  return lineNumbers({
+    domEventHandlers: {
+      pointerdown(view, line, event) {
+        if (event.button !== 0 || !event.isPrimary || event.target === event.currentTarget) return false;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        start = line;
+        view.focus();
+        return select(view, line);
+      },
+      pointermove(view, line, event) {
+        if (!start || line.from === last || !event.currentTarget.hasPointerCapture(event.pointerId))
+          return false;
+        return select(view, line);
+      },
+      lostpointercapture() {
+        start = null;
+      },
+    },
+  });
+}
+
 export function editor({ change, cursor }) {
   function state(text, name) {
     const mode = name.endsWith(".py") ? python() : name.endsWith(".md") ? markdown() : [];
@@ -30,6 +62,7 @@ export function editor({ change, cursor }) {
       doc: text,
       extensions: [
         basicSetup,
+        selectableLineNumbers(),
         mode,
         syntaxHighlighting(colors),
         EditorView.theme({}, { dark: true }),
