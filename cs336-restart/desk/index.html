@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101319" />
+    <meta name="desk-client" content="DESK_CLIENT_KEY" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <title>CS336 Desk · Assignment 1</title>
+  </head>
+  <body>
+    <header>
+      <button
+        class="icon"
+        id="explore"
+        title="Toggle explorer (⌘B)"
+        aria-label="Toggle explorer"
+        aria-controls="explorer"
+      >
+        <i data-icon="PanelLeft"></i>
+      </button>
+      <div class="brand"><i data-icon="Layers"></i>CS336</div>
+      <span class="context"><span class="slash">/</span> Assignment 1</span>
+      <span class="spacer"></span>
+      <button id="save" title="Save current file (⌘S)" aria-label="Save file">
+        <i data-icon="Check"></i><span id="saveText">Saved</span>
+      </button>
+      <button class="icon" id="shortcuts" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">
+        <i data-icon="Keyboard"></i>
+      </button>
+      <button class="run" id="run" title="Run Python file (⌘Enter)" disabled>
+        <i data-icon="Play"></i><span>Run</span><kbd>⌘↵</kbd>
+      </button>
+    </header>
+    <main>
+      <div id="shade" hidden></div>
+      <aside id="explorer" aria-label="Workspace explorer">
+        <div class="aside-title">
+          Explorer<span class="spacer"></span>
+          <button class="icon" id="new" title="New file" aria-label="New file">
+            <i data-icon="FilePlus2"></i>
+          </button>
+          <button class="icon" id="dismiss" title="Collapse explorer" aria-label="Collapse explorer">
+            <i data-icon="PanelLeftClose"></i>
+          </button>
+        </div>
+        <button class="section" id="folder" aria-expanded="true">
+          <i data-icon="ChevronDown"></i>WORK / ANSWERS
+        </button>
+        <div id="files"></div>
+        <div class="section"><i data-icon="BookOpen"></i>Homework 01</div>
+        <nav id="questions" aria-label="First homework"></nav>
+        <div class="spacer"></div>
+        <div class="section"><i data-icon="Library"></i>Reference</div>
+        <a href="/handout.pdf#page=3" target="_blank" rel="noopener"
+          ><i data-icon="FileText"></i>A1 handout<i data-icon="ArrowUpRight"></i
+        ></a>
+        <a href="/attention" target="_blank" rel="noopener"
+          ><i data-icon="Grid2X2"></i>Attention lab<i data-icon="ArrowUpRight"></i
+        ></a>
+      </aside>
+      <section id="bench" aria-label="Editor and Python console">
+        <div id="tabbar">
+          <div id="tabs" aria-label="Open files"></div>
+          <div class="tab-actions">
+            <button class="icon" id="search" title="Find in file (⌘F)" aria-label="Find in file">
+              <i data-icon="Search"></i>
+            </button>
+            <button
+              class="icon"
+              id="book"
+              title="Toggle homework"
+              aria-label="Toggle homework"
+              aria-pressed="true"
+            >
+              <i data-icon="BookOpen"></i>
+            </button>
+            <button
+              class="icon"
+              id="terminal"
+              title="Toggle console (Ctrl+backtick)"
+              aria-label="Toggle console"
+              aria-pressed="true"
+            >
+              <i data-icon="SquareTerminal"></i>
+            </button>
+          </div>
+        </div>
+        <section id="task" aria-label="Current question">
+          <div class="taskline">
+            <button id="taskIndex" title="Choose a homework question">
+              <i data-icon="BookOpen"></i><b id="taskName"></b><i data-icon="ChevronDown"></i>
+            </button>
+            <a id="page" href="/handout.pdf#page=3" target="_blank" rel="noopener"
+              ><span>Page 3</span><i data-icon="ArrowUpRight"></i
+            ></a>
+            <div class="spacer"></div>
+            <button id="answer" title="Jump between your worksheet and Python">
+              <i data-icon="PencilLine"></i><span>Answer</span>
+            </button>
+            <button class="icon" id="previous" title="Previous question" aria-label="Previous question">
+              <i data-icon="ChevronLeft"></i>
+            </button>
+            <button class="icon" id="next" title="Next question" aria-label="Next question">
+              <i data-icon="ChevronRight"></i>
+            </button>
+          </div>
+          <h1 id="prompt"></h1>
+          <p id="instruction"></p>
+        </section>
+        <div id="warning" role="alert" hidden>
+          <span></span><button id="copy" hidden>Save a copy</button><button id="retry">Retry</button>
+        </div>
+        <div id="editor"></div>
+        <div
+          id="resize"
+          role="separator"
+          tabindex="0"
+          aria-label="Resize console"
+          aria-orientation="horizontal"
+        ></div>
+        <section id="console" aria-label="Python console">
+          <div class="console-head">
+            <h2><i data-icon="Terminal"></i>Python Console</h2>
+            <span id="elapsed"></span>
+            <div class="spacer"></div>
+            <button
+              class="icon"
+              id="invisible"
+              title="Reveal whitespace and control characters"
+              aria-label="Reveal control characters"
+              aria-pressed="false"
+            >
+              <i data-icon="Pilcrow"></i>
+            </button>
+            <button class="icon" id="clear" title="Clear output" aria-label="Clear console">
+              <i data-icon="Trash2"></i>
+            </button>
+            <button class="icon" id="restart" title="Restart Python" aria-label="Restart Python">
+              <i data-icon="RotateCcw"></i>
+            </button>
+            <button class="icon" id="hide" title="Hide console" aria-label="Hide console">
+              <i data-icon="X"></i>
+            </button>
+          </div>
+          <div id="log" role="log" aria-label="Output" aria-live="polite"></div>
+          <div id="repl">
+            <label id="chevron" for="command">&gt;&gt;&gt;</label>
+            <input
+              id="command"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              aria-label="Python expression"
+              placeholder="Try a Python expression"
+              disabled
+            />
+            <button id="submit" class="icon" aria-label="Evaluate" title="Evaluate (Enter)" disabled>
+              <i data-icon="CornerDownLeft"></i>
+            </button>
+          </div>
+        </section>
+      </section>
+    </main>
+    <footer>
+      <button id="status" title="Open Python console">
+        <span id="dot"></span><span id="version">Starting Python</span>
+      </button>
+      <span class="spacer"></span><span id="position"></span><span class="wide">Spaces: 4</span
+      ><span>UTF-8</span><span id="language">Python</span>
+    </footer>
+    <dialog id="create">
+      <form id="new-file">
+        <h2>New file</h2>
+        <label for="filename">Save in work/answers</label>
+        <input
+          id="filename"
+          autocomplete="off"
+          required
+          maxlength="67"
+          spellcheck="false"
+          placeholder="experiment.py"
+        />
+        <p id="invalid" role="alert">Use letters, numbers, hyphens or underscores and .py, .md or .txt.</p>
+        <div class="form-actions">
+          <button type="button" id="cancel">Cancel</button><button class="primary">Create file</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="help">
+      <form method="dialog">
+        <div class="taskline">
+          <h2>Keyboard shortcuts</h2>
+          <div class="spacer"></div>
+          <button class="icon" aria-label="Close shortcuts"><i data-icon="X"></i></button>
+        </div>
+        <dl>
+          <dt>Run Python file</dt>
+          <dd>⌘ Enter</dd>
+          <dt>Run line or selection</dt>
+          <dd>Shift Enter</dd>
+          <dt>Save</dt>
+          <dd>⌘ S</dd>
+          <dt>Find in file</dt>
+          <dd>⌘ F</dd>
+          <dt>Toggle explorer</dt>
+          <dd>⌘ B</dd>
+          <dt>Toggle console</dt>
+          <dd>Ctrl &#96;</dd>
+          <dt>Console history</dt>
+          <dd>↑ ↓</dd>
+        </dl>
+        <p>
+          Use Ctrl in place of ⌘ on Windows or Linux. A file run starts with fresh variables. Use the console
+          to inspect them. Restart Python to clear its memory.
+        </p>
+      </form>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

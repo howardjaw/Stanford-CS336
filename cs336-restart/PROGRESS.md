@@ -2,7 +2,7 @@
 
 **Current section · [01 — Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens)**
 
-The first prediction is open. No homework has been reviewed yet. Bring the counts and reasoning from the [first worksheet](homework/01.md). The next lesson is about how a tokenizer learns its vocabulary.
+The opening practice is complete. Start [Homework 01](homework/01.md) with `unicode1(a)` in the [local editor](desk/README.md). No homework has been reviewed yet. Revisit why the causal grid is triangular before moving to vocabulary training.
 
 ## Review guide
 

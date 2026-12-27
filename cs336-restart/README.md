@@ -2,6 +2,8 @@
 
 **Start with [01 · Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens)**  ·  [First homework](homework/01.md)  ·  [Progress](PROGRESS.md)  ·  [Recordings and handouts](SOURCES.md)
 
+Use [CS336 Desk](desk/README.md) to try Python expressions and write answers alongside the lesson. Once it is running, [open the editor](http://127.0.0.1:6336/).
+
 Open the [interactive attention lab](lessons/attention-lab.html) locally in your browser. GitHub shows the source. All the section notes include diagrams you can read directly on GitHub.
 
 A self-study path through [Stanford CS336, Spring 2026](https://cs336.stanford.edu/). One question connects the course. **What does it cost to turn a piece of text into a useful prediction, and how would you know?**
