@@ -4,7 +4,7 @@
 
 The opening practice is complete. The token and causal pair counts were correct after regrouping. Before moving to vocabulary training, revisit why the grid is triangular and how to measure the actual speedup.
 
-**[Homework 01](homework/01.md) · Review in progress.** The character in `unicode1(a)` was identified correctly in discussion. The output comparison for `unicode1(b)` was accurate. Revisit which part of Python chooses the display format and how to recognize the number base. For `unicode1(c)`, predict the length, printed output and interpreter display of a longer string before testing it in [Desk](desk/README.md).
+**[Homework 01](homework/01.md) · Review in progress.** The character identification in `unicode1(a)` and output comparison in `unicode1(b)` were correct in discussion. For `unicode1(c)`, the predicted visible output and string length were correct. Next, predict the exact interpreter display, check all three predictions in [Desk](desk/README.md) and explain which characters require escaping. The written answers still need review.
 
 ## Review guide
 
@@ -12,7 +12,7 @@ Keep the answer drafts in `work/answers/`. Record a short finding here only afte
 
 | Section | Lecture | Explain back | Work reviewed | Revisit |
 | --- | --- | --- | --- | --- |
-| [01 · Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens) | 1 | Token and pair counts | `unicode1(a)` correct in discussion, `(b)` explanation pending | — |
+| [01 · Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens) | 1 | Token and pair counts | `unicode1` predictions reviewed, display explanation pending | — |
 | [02 · Learning a vocabulary](lessons/01-basics.md#02-learning-a-vocabulary) | 1 | — | — | — |
 | [03 · Encoding a corpus](lessons/01-basics.md#03-encoding-a-corpus) | 1 | — | — | — |
 | [04 · Tensor shapes and hardware costs](lessons/01-basics.md#04-tensor-shapes-and-hardware-costs) | 2 | — | — | — |
