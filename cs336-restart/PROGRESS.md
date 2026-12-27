@@ -4,7 +4,7 @@
 
 The opening practice is complete. The token and causal pair counts were correct after regrouping. Before moving to vocabulary training, revisit why the grid is triangular and how to measure the actual speedup.
 
-**[Homework 01](homework/01.md) · `unicode2(b)` in progress.** We discussed encoding sizes in `unicode2(a)`. The explanation for `unicode2(b)` correctly identified which inputs cause the decoder to fail. Next, test one concrete example in [Desk](desk/README.md). Record the input bytes and explain in one sentence where decoding fails.
+**[Homework 01](homework/01.md) · `unicode2(b)` reviewed.** We discussed encoding sizes in `unicode2(a)`. The explanation and counterexample for `unicode2(b)` were correct. The script produced the expected bytes, and a separate decoding check confirmed the failure. The written worksheet still needs the example and one-sentence explanation. Next up is `unicode2(c)`.
 
 The character identification in `unicode1(a)` and output comparison in `unicode1(b)` were correct in discussion. The revised `unicode1(c)` script ran successfully in [Desk](desk/README.md). All three observations were verified. The written answers still need review.
 
@@ -14,7 +14,7 @@ Keep the answer drafts in `work/answers/`. Record a short finding here only afte
 
 | Section | Lecture | Explain back | Work reviewed | Revisit |
 | --- | --- | --- | --- | --- |
-| [01 · Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens) | 1 | Token and pair counts | `unicode1(c)` experiment verified, written review pending | — |
+| [01 · Text, bytes and tokens](lessons/01-basics.md#01-text-bytes-and-tokens) | 1 | Token and pair counts | `unicode1(c)` and `unicode2(b)` experiments verified, written review pending | — |
 | [02 · Learning a vocabulary](lessons/01-basics.md#02-learning-a-vocabulary) | 1 | — | — | — |
 | [03 · Encoding a corpus](lessons/01-basics.md#03-encoding-a-corpus) | 1 | — | — | — |
 | [04 · Tensor shapes and hardware costs](lessons/01-basics.md#04-tensor-shapes-and-hardware-costs) | 2 | — | — | — |
