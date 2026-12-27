@@ -4,7 +4,9 @@
 
 The opening practice is complete. The token and causal pair counts were correct after regrouping. Before moving to vocabulary training, revisit why the grid is triangular and how to measure the actual speedup.
 
-**[Homework 01](homework/01.md) · `unicode2(b)` reviewed.** We discussed encoding sizes in `unicode2(a)`. The explanation and counterexample for `unicode2(b)` were correct. The script produced the expected bytes, and a separate decoding check confirmed the failure. The written worksheet still needs the example and one-sentence explanation. Next up is `unicode2(c)`.
+**[Homework 01](homework/01.md) · `unicode2(c)` in progress.** Choose exactly two bytes, predict how a strict UTF-8 decoder will handle the complete pair, then test them in [Desk](desk/README.md). Record the invalid sequence and explain the violated rule in one sentence.
+
+We discussed encoding sizes in `unicode2(a)`. The explanation and counterexample for `unicode2(b)` were correct. The script produced the expected bytes, and a separate decoding check confirmed the failure. The written worksheet still needs the example and one-sentence explanation.
 
 The character identification in `unicode1(a)` and output comparison in `unicode1(b)` were correct in discussion. The revised `unicode1(c)` script ran successfully in [Desk](desk/README.md). All three observations were verified. The written answers still need review.
 
